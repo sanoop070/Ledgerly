@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { apiFetch, setToken } from "../api/client";
 import { SWISS_SPRING } from "../components/MotionPrimitives";
 
 export default function LoginPage() {
@@ -51,14 +52,11 @@ export default function LoginPage() {
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/auth/google", {
+      const data = await apiFetch("/api/auth/google", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: googleEmail, full_name: googleName || googleEmail.split("@")[0] }),
       });
-      if (!res.ok) throw new Error("Google sign-in failed");
-      const data = await res.json();
-      localStorage.setItem("vantage_token", data.access_token);
+      setToken(data.access_token);
       window.location.href = "/hub";
     } catch (err) {
       setError(err.message);
